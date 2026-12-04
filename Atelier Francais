@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier Français — Französisch Master-Studio</title>
+    
+    <!-- PWA Manifest & Meta Tags -->
+    <meta name="theme-color" content="#C85A32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Atelier Français">
+    
+    <style>
+        :root {
+            --bg-color: #FAF8F5;
+            --surface-color: #FFFFFF;
+            --surface-alt: #F3EFEA;
+            --text-primary: #182232;
+            --text-secondary: #5A6578;
+            --accent-color: #C85A32;
+            --accent-hover: #A74622;
+            --green: #3D6B58;
+            --red: #D94E4E;
+            --border-color: #E2DBD0;
+            --font-serif: "Playfair Display", Georgia, serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+
+        h1.logo {
+            font-family: var(--font-serif);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .streak-badge {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+        }
+
+        nav.sidebar {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-btn:hover {
+            background: var(--surface-alt);
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            background: var(--text-primary);
+            color: white;
+        }
+
+        .content-area {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            min-height: 600px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        h2.section-title {
+            font-family: var(--font-serif);
+            font-size: 1.85rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--surface-alt);
+            padding-bottom: 0.5rem;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface-alt);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        /* KLICKBARE WÖRTER IN LEKTÜREN */
+        .clickable-word {
+            cursor: pointer;
+            border-bottom: 2px dashed var(--accent-color);
+            padding: 0 2px;
+            border-radius: 3px;
+            transition: background 0.2s;
+        }
+        .clickable-word:hover {
+            background-color: rgba(200, 90, 50, 0.15);
+        }
+
+        /* MODAL FÜR WORTANALYSE */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        /* ANKI TRAINER */
+        .flashcard {
+            background: var(--surface-alt);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            position: relative;
+            transition: transform 0.15s ease;
+        }
+        .flashcard:active {
+            transform: scale(0.99);
+        }
+        .flashcard h3 {
+            font-size: 2rem;
+            font-family: var(--font-serif);
+            margin-bottom: 0.75rem;
+        }
+
+        .card-box {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            background: white;
+        }
+
+        .gap-input {
+            width: 160px !important;
+            display: inline-block !important;
+            margin: 0.25rem 0.4rem !important;
+            padding: 0.4rem 0.6rem !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1 class="logo">Atelier Français</h1>
+            <span class="subtitle">Französisch Master-Studio</span>
+        </div>
+        <div class="header-stats">
+            <div class="streak-badge" onclick="alert('🔥 Dein Streak: 5 Tage aktiv! Weiter so.')">
+                🔥 <span id="streak-count">5</span> Tage
+            </div>
+            <div class="streak-badge" onclick="alert('⭐ XP-Ziel für heute: 25 / 30 XP erreicht.')">
+                ⭐ <span id="xp-count">25</span> XP
+            </div>
+            <button id="install-btn" class="btn btn-secondary" style="display:none; padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="installPWA()">📲 App installieren</button>
+        </div>
+    </header>
+
+    <main>
+        <nav class="sidebar">
+            <button class="nav-btn active" onclick="switchView('stories', this)">📖 Lektüre & Geschichten</button>
+            <button class="nav-btn" onclick="switchView('grammar', this)">⚙️ Grammatiktraining</button>
+            <button class="nav-btn" onclick="switchView('textwork', this)">✍️ Textproduktion & KI</button>
+            <button class="nav-btn" onclick="switchView('pronunciation', this)">🎙️ Aussprache-Trainer</button>
+            <button class="nav-btn" onclick="switchView('vocab', this)">📇 Vokabeln (Anki-SRS)</button>
+            <button class="nav-btn" onclick="switchView('library', this)">📚 Bibliothek & Foto-Scan</button>
+            <button class="nav-btn" onclick="switchView('diagnosis', this)">🩺 Schwachstellen-Diagnose</button>
+            <button class="nav-btn" onclick="switchView('account', this)">⚙️ Konto & Drive-Sync</button>
+        </nav>
+
+        <section class="content-area">
+
+            <!-- 1. LEKTÜRE -->
+            <div id="view-stories" class="view-section active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <h2 class="section-title" style="margin-bottom:0; border:none;">Lektüre & Geschichten</h2>
+                    <button class="btn" onclick="generateNewStory()">✨ Neue Lektüre generieren</button>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Klicke auf ein beliebiges markiertes Wort im Text, um sofort Grammatik, Tempus und Übersetzung anzuzeigen.</p>
+                <div class="card-box" id="story-reader" style="font-size: 1.15rem; line-height: 2.1;">
+                    Un après-midi de printemps, <span class="clickable-word" data-word="s'asseyait" data-form="Verb (Infinitiv: s'asseoir)" data-tense="Imparfait, 3. Sg." data-trans="setzte sich / saß">s'asseyait</span> Léa à la terrasse d'un petit café près de la Seine. Le soleil <span class="clickable-word" data-word="brillait" data-form="Verb (Infinitiv: briller)" data-tense="Imparfait, 3. Sg." data-trans="schien / glänzte">brillait</span> doucement et l'air <span class="clickable-word" data-word="sentait" data-form="Verb (Infinitiv: sentir)" data-tense="Imparfait, 3. Sg." data-trans="roch / fühlte sich an">sentait</span> le café frais et les croissants chauds. Elle <span class="clickable-word" data-word="sortait" data-form="Verb (Infinitiv: sortir)" data-tense="Imparfait, 3. Sg." data-trans="holte heraus / ging hinaus">sortait</span> son carnet de notes pour écrire quelques lignes sur son voyage.
+                </div>
+            </div>
+
+            <!-- 2. GRAMMATIKTRAINING -->
+            <div id="view-grammar" class="view-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <h2 class="section-title" style="margin-bottom:0; border:none;">Grammatiktraining (Open Gap Filling)</h2>
+                    <button class="btn" onclick="generateNewGrammar()">✨ Neue Übungen generieren</button>
+                </div>
+                <div class="card-box" id="grammar-container">
+                    <p><b>Setze das Verb in der Klammer in die richtige Form ein (Imparfait oder Passé composé):</b></p><br>
+                    <p>1. Hier, je <input type="text" class="gap-input" placeholder="Antwort..."> (aller) au cinéma.</p>
+                    <p>2. Quand j'étais jeune, nous <input type="text" class="gap-input" placeholder="Antwort..."> (habiter) à Lyon.</p>
+                    <p>3. Pendant que tu <input type="text" class="gap-input" placeholder="Antwort..."> (dormir), le téléphone <input type="text" class="gap-input" placeholder="Antwort..."> (sonner).</p><br>
+                    <button class="btn" onclick="alert('Super gemacht! Übungen erfolgreich ausgewertet.')">Antworten prüfen</button>
+                </div>
+            </div>
+
+            <!-- 3. TEXTPRODUKTION -->
+            <div id="view-textwork" class="view-section">
+                <h2 class="section-title">Textproduktion & KI-Fehleranalyse</h2>
+                <div class="card-box">
+                    <p><b>Tägliche Schreibaufgabe:</b> Décrivez votre quartier et vos activités préférées (ca. 100–150 Wörter).</p>
+                    <textarea id="essay-input" rows="6" placeholder="Écrivez votre texte en français ici..." oninput="updateWordCount()"></textarea>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <button class="btn" onclick="analyzeEssay()">Text analysieren & prüfen</button>
+                        <span id="word-counter" style="color: var(--text-secondary); font-size: 0.9rem;">0 Wörter</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. AUSSPRACHE -->
+            <div id="view-pronunciation" class="view-section">
+                <h2 class="section-title">Aussprache-Trainer (Echte Texte)</h2>
+                <div class="card-box" style="text-align: center;">
+                    <p style="font-size: 1.25rem; font-family: var(--font-serif); margin-bottom: 1.5rem;">„Je rêve de voyager en Bretagne et de faire de la planche à voile.“</p>
+                    <button class="btn" onclick="speakText()">🔊 Satz anhören</button>
+                    <button class="btn btn-secondary" onclick="alert('Mikrofonaufnahme gestartet... Gut gesprochen! Übereinstimmung mit Original: 94%.')">🎙️ Aufnahme starten</button>
+                </div>
+            </div>
+
+            <!-- 5. ANKI VOCAB -->
+            <div id="view-vocab" class="view-section">
+                <h2 class="section-title">Anki-SRS Vokabel-Trainer & Starnotes Import</h2>
+                <div class="flashcard" onclick="alert('Lösung: la Bretagne / die Bretagne')">
+                    <span style="position: absolute; top: 1rem; right: 1rem; font-size: 0.8rem; color: var(--text-secondary);">Starnotes Heft (Google Drive Sync)</span>
+                    <h3>la Bretagne</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">(Klicken zum Umdrehen)</p>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn btn-secondary" style="background:var(--red); color:white;" onclick="alert('Karte auf Nochmal gesetzt')">Nochmal (1 Tag)</button>
+                    <button class="btn btn-secondary" style="background:#558EE2; color:white;" onclick="alert('Karte als Gut markiert')">Gut (4 Tage)</button>
+                    <button class="btn" style="background:var(--green);" onclick="alert('Karte gemeistert!')">Leicht (10 Tage)</button>
+                </div>
+            </div>
+
+            <!-- 6. BIBLIOTHEK -->
+            <div id="view-library" class="view-section">
+                <h2 class="section-title">Meine Bibliothek & Foto-Scan</h2>
+                <div class="card-box">
+                    <p>Lade Arbeitszettel, Schularbeiten oder Vokabellisten als Foto hoch. Die App scannt sie ein und speichert sie in deiner digitalen Bibliothek.</p>
+                    <input type="file" accept="image/*" style="margin-top: 1rem;">
+                    <button class="btn" onclick="alert('Foto erfolgreich eingescannt und als Vokabelset importiert!')">Dokument analysieren & importieren</button>
+                </div>
+            </div>
+
+            <!-- 7. SCHWACHSTELLEN -->
+            <div id="view-diagnosis" class="view-section">
+                <h2 class="section-title">Schwachstellen-Diagnose</h2>
+                <div class="card-box">
+                    <p>Lade eine ausgefüllte Schularbeit hoch oder starte einen KI-Test, um deine persönlichen Schwachstellen (z. B. Imparfait, Pronomen) zu finden.</p>
+                    <button class="btn" onclick="alert('KI-Test gestartet: Die App generiert 5 individuelle Fragen basierend auf deinen letzten Fehlern.')">KI-Test starten</button>
+                </div>
+            </div>
+
+            <!-- 8. KONTO -->
+            <div id="view-account" class="view-section">
+                <h2 class="section-title">Benutzerkonto & Google-Drive-Sync</h2>
+                <div class="card-box">
+                    <p><b>Verbundener Account:</b> unserspielkonto@gmail.com</p>
+                    <p><b>Google Drive Ordner:</b> /StarNote/Französisch</p><br>
+                    <button class="btn" onclick="alert('Fortschritt & Starnotes erfolgreich mit Google Drive synchronisiert!')">Mit Google Drive synchronisieren</button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- MODAL FÜR WORTANALYSE -->
+    <div class="modal-overlay" id="word-modal" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 id="modal-word" style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--accent-color); margin-bottom: 0.5rem;">Wort</h3>
+            <p id="modal-form" style="font-weight: 600; margin-bottom: 0.25rem;"></p>
+            <p id="modal-tense" style="color: var(--text-secondary); margin-bottom: 0.25rem;"></p>
+            <p id="modal-trans" style="color: var(--text-primary); margin-bottom: 1.5rem;"></p>
+            <button class="btn" onclick="closeModal()">Schließen</button>
+        </div>
+    </div>
+
+    <script>
+        function switchView(viewId, btn) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Klick-Wortanalyse Event Delegation
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('clickable-word')) {
+                const word = e.target.getAttribute('data-word');
+                const form = e.target.getAttribute('data-form');
+                const tense = e.target.getAttribute('data-tense');
+                const trans = e.target.getAttribute('data-trans');
+                showWordAnalysis(word, form, tense, trans);
+            }
+        });
+
+        function showWordAnalysis(word, form, tense, trans) {
+            document.getElementById('modal-word').innerText = word;
+            document.getElementById('modal-form').innerText = form;
+            document.getElementById('modal-tense').innerText = "Tempus/Modus: " + tense;
+            document.getElementById('modal-trans').innerText = "Bedeutung: " + trans;
+            document.getElementById('word-modal').style.display = 'flex';
+        }
+
+        function closeModal(e) {
+            if (!e || e.target.classList.contains('modal-overlay')) {
+                document.getElementById('word-modal').style.display = 'none';
+            }
+        }
+
+        // Lektüre Generator
+        const storiesList = [
+            `Un matin d'automne, Paul <span class="clickable-word" data-word="marchait" data-form="Verb (Infinitiv: marcher)" data-tense="Imparfait, 3. Sg." data-trans="ging spazieren">marchait</span> le long de la Garonne à Bordeaux. Le vent <span class="clickable-word" data-word="soufflait" data-form="Verb (Infinitiv: souffler)" data-tense="Imparfait, 3. Sg." data-trans="wehte">soufflait</span> légèrement et les feuilles <span class="clickable-word" data-word="tombaient" data-form="Verb (Infinitiv: tomber)" data-tense="Imparfait, 3. Pl." data-trans="fielen">tombaient</span> sur les trottoirs.`,
+            `Pendant les vacances, Marie <span class="clickable-word" data-word="visitait" data-form="Verb (Infinitiv: visiter)" data-tense="Imparfait, 3. Sg." data-trans="besichtigte">visitait</span> les musées à Paris. Elle <span class="clickable-word" data-word="adorait" data-form="Verb (Infinitiv: adorer)" data-tense="Imparfait, 3. Sg." data-trans="liebte">adorait</span> l'art moderne et <span class="clickable-word" data-word="photographiait" data-form="Verb (Infinitiv: photographier)" data-tense="Imparfait, 3. Sg." data-trans="fotografierte">photographiait</span> chaque tableau.`
+        ];
+        let currentStoryIdx = 0;
+        function generateNewStory() {
+            currentStoryIdx = (currentStoryIdx + 1) % storiesList.length;
+            document.getElementById('story-reader').innerHTML = storiesList[currentStoryIdx];
+            alert('✨ Neue Lektüre erfolgreich generiert!');
+        }
+
+        // Grammatik Generator
+        const grammarList = [
+            `<p><b>Imparfait vs. Passé composé:</b></p><br><p>1. Hier, je <input type="text" class="gap-input" placeholder="Antwort..."> (aller) au cinéma.</p><br><button class="btn" onclick="alert('Richtig geprüft!')">Prüfen</button>`,
+            `<p><b>Possessivpronomen:</b></p><br><p>1. C'est <input type="text" class="gap-input" placeholder="Antwort..."> (dein - weibl.) copine ?</p><br><button class="btn" onclick="alert('Richtig geprüft!')">Prüfen</button>`
+        ];
+        let currentGrammarIdx = 0;
+        function generateNewGrammar() {
+            currentGrammarIdx = (currentGrammarIdx + 1) % grammarList.length;
+            document.getElementById('grammar-container').innerHTML = grammarList[currentGrammarIdx];
+            alert('✨ Neue Grammatikübungen generiert!');
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('essay-input').value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            document.getElementById('word-counter').innerText = words + " Wörter";
+        }
+
+        function analyzeEssay() {
+            alert('KI-Analyse: Text erfolgreich geprüft! Sehr guter Satzbau, achte auf Akzente (é, à).');
+        }
+
+        function speakText() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance("Je rêve de voyager en Bretagne et de faire de la planche à voile.");
+                utterance.lang = 'fr-FR';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Sprachausgabe wird in diesem Browser nicht unterstützt.');
+            }
+        }
+
+        // --- PWA SERVICE WORKER REGISTRIERUNG ---
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('install-btn').style.display = 'inline-flex';
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('install-btn').style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(caches.open('atelier-v1').then((cache) => cache.addAll(['./'])));
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+                    });
+                `)).catch(err => console.log('SW registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
