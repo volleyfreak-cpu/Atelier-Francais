@@ -353,16 +353,19 @@
 
         <section class="content-area">
 
-            <!-- 1. FANTASY-ROMAN -->
+            <!-- 1. FANTASY-ROMAN MIT KAPITELVERZEICHNIS & SPEICHERUNG -->
             <div id="view-stories" class="view-section active">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-                    <h2 class="section-title" style="margin-bottom:0; border:none;">Le Grimoire de Brocéliande (Fantasy-Roman)</h2>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button class="btn btn-secondary" onclick="changeChapter(-1)">◀️ Vorheriges Kapitel</button>
-                        <button class="btn" onclick="changeChapter(1)">Nächstes Kapitel ▶️</button>
+                    <h2 class="section-title" style="margin-bottom:0; border:none;">Le Grimoire de Brocéliande</h2>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <button class="btn btn-secondary" onclick="changeChapter(-1)">◀️ Zurück</button>
+                        <select id="chapter-select" onchange="jumpToChapter(this.value)" style="margin:0; width: 180px; padding: 0.5rem;">
+                            <!-- Wird dynamisch gefüllt -->
+                        </select>
+                        <button class="btn" onclick="changeChapter(1)">Weiter ▶️</button>
                     </div>
                 </div>
-                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;" id="chapter-subtitle">Kapitel 1: Der verborgene Wald</p>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;" id="chapter-subtitle">Kapitel 1</p>
                 <div class="card-box" id="story-reader" style="font-size: 1.15rem; line-height: 2.1;"></div>
                 <div class="card-box" style="background: white; border-color: var(--accent-color);">
                     <h3 style="font-family: var(--font-serif); margin-bottom: 1rem; color: var(--accent-color);">❓ Leseverständnis-Fragen zu diesem Kapitel</h3>
@@ -370,7 +373,7 @@
                 </div>
             </div>
 
-            <!-- 2. GRAMMATIKTRAINING (10 AUFGABEN + THEMENWAHL + KORREKTUR) -->
+            <!-- 2. GRAMMATIKTRAINING -->
             <div id="view-grammar" class="view-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                     <h2 class="section-title" style="margin-bottom:0; border:none;">Grammatiktraining (10 Aufgaben)</h2>
@@ -386,9 +389,7 @@
 
                 <div class="card-box">
                     <p style="margin-bottom: 1rem;" id="grammar-instructions"><b>Setze das Verb oder Wort in die richtige Form ein:</b></p>
-                    <div id="grammar-tasks-container">
-                        <!-- Wird dynamisch mit genau 10 Aufgaben gefüllt -->
-                    </div>
+                    <div id="grammar-tasks-container"></div>
                     <button class="btn" onclick="checkGrammarAnswers()" style="margin-top: 1rem;">Antworten prüfen & korrigieren</button>
                     <div id="grammar-feedback" class="feedback-banner"></div>
                 </div>
@@ -506,111 +507,77 @@
             if (btn) btn.classList.add('active');
         }
 
-        // --- GRAMMATIKTRAINING (10 AUFGABEN PRO THEMA MIT KORREKTUR) ---
+        // --- FANTASY-ROMAN MIT KAPITELVERZEICHNIS & LOCALSTORAGE ---
+        const novelChapters = [
+            {
+                title: "Kapitel 1: Der verborgene Wald",
+                text: `Au cœur de la Bretagne mystique, le jeune apprenti mage Lucas <span class="clickable-word" data-word="marchait" data-form="Verb (Infinitiv: marcher)" data-tense="Imparfait, 3. Sg." data-trans="ging">marchait</span> lentement entre les arbres centenaires de la forêt de Brocéliande. Le brouillard <span class="clickable-word" data-word="enveloppait" data-form="Verb (Infinitiv: envelopper)" data-tense="Imparfait, 3. Sg." data-trans="hüllte ein">enveloppait</span> les sentiers secrets. Soudain, un vieux livre aux reliures de cuir doré, <span class="clickable-word" data-word="posé" data-form="Partizip" data-tense="Participe passé" data-trans="liegend">posé</span> sur une pierre, <span class="clickable-word" data-word="brillait" data-form="Verb" data-tense="Imparfait" data-trans="schien">brillait</span> d'une lueur étrange.`,
+                quiz: { question: "Où se passe l'histoire ?", options: ["A) À Paris", "B) Dans la forêt de Brocéliande", "C) À l'école"], correct: 1 }
+            },
+            {
+                title: "Kapitel 2: Das Geheimnis des Grimoires",
+                text: `En ouvrant le grimoire, Lucas <span class="clickable-word" data-word="découvrit" data-form="Verb" data-tense="Passé simple" data-trans="entdeckte">découvrit</span> des pages anciennes. Les lettres <span class="clickable-word" data-word="flottaient" data-form="Verb" data-tense="Imparfait" data-trans="schwebten">flottaient</span> comme des lucioles au-dessus du papier.`,
+                quiz: { question: "Qu'est-ce qui flottait ?", options: ["A) Des feuilles", "B) Des lettres comme des lucioles", "C) Des oiseaux"], correct: 1 }
+            },
+            {
+                title: "Kapitel 3: Die Prüfung der Elemente",
+                text: `Pour briser le sceau du livre, Lucas devait invoquer le vent et le feu. Une flamme bleue <span class="clickable-word" data-word="naquit" data-form="Verb" data-tense="Passé simple" data-trans="entstand">naquit</span> au bout de sa baguette magique. La porte secrète de la tour <span class="clickable-word" data-word="s'ouvrit" data-form="Verb" data-tense="Passé simple" data-trans="öffnete sich">s'ouvrit</span> enfin.`,
+                quiz: { question: "Quelle était la couleur de la flamme ?", options: ["A) Rouge", "B) Bleue", "C) Verte"], correct: 1 }
+            }
+        ];
+
+        let currentChapterIdx = parseInt(localStorage.getItem('atelier_current_chapter')) || 0;
+
+        function initChapterSelect() {
+            const select = document.getElementById('chapter-select');
+            select.innerHTML = '';
+            novelChapters.forEach((chap, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${idx + 1}. ${chap.title.split(':')[1] || chap.title}`;
+                select.appendChild(opt);
+            });
+        }
+
+        function loadChapter(idx) {
+            if (idx < 0) idx = 0;
+            if (idx >= novelChapters.length) idx = novelChapters.length - 1;
+            currentChapterIdx = idx;
+            localStorage.setItem('atelier_current_chapter', currentChapterIdx);
+
+            const chapter = novelChapters[idx];
+            document.getElementById('chapter-subtitle').innerText = chapter.title;
+            document.getElementById('story-reader').innerHTML = chapter.text;
+            document.getElementById('chapter-select').value = idx;
+
+            let quizHTML = `<p style="font-weight:600; margin-bottom:1rem;">${chapter.quiz.question}</p>`;
+            chapter.quiz.options.forEach((opt, i) => {
+                quizHTML += `<div class="quiz-option" onclick="checkQuiz(${i}, ${chapter.quiz.correct})">${opt}</div>`;
+            });
+            document.getElementById('quiz-container').innerHTML = quizHTML;
+        }
+
+        function changeChapter(dir) {
+            loadChapter(currentChapterIdx + dir);
+        }
+
+        function jumpToChapter(val) {
+            loadChapter(parseInt(val));
+        }
+
+        function checkQuiz(sel, cor) {
+            alert(sel === cor ? '🎉 Richtig! Gut gemacht.' : '❌ Fast! Versuch es noch einmal.');
+        }
+
+        // --- GRAMMATIKTRAINING (10 AUFGABEN) ---
         const grammarData = {
             imparfait_passe: [
                 { text: "1. Hier, je ___ (aller) au cinéma.", ans: ["suis allé", "suis allée"] },
                 { text: "2. Quand j'étais jeune, nous ___ (habiter) à Lyon.", ans: ["habitions"] },
-                { text: "3. Pendant que tu ___ (dormir), le téléphone ___ (sonner).", ans: ["dormais", "a sonné"], dual: true },
+                { text: "3. Pendant que tu ___ (dormir), le téléphone ___ (sonner).", ans: ["dormais", "a sonné"] },
                 { text: "4. Soudain, le magicien ___ (apparaître).", ans: ["est apparu"] },
                 { text: "5. Autrefois, il ___ (faire) très froid en hiver.", ans: ["faisait"] },
-                { text: "6. Elle ___ (lire) un livre quand la porte ___ (s'ouvrir).", ans: ["lisait", s_ouvrit = "s'est ouverte", "s'ouvrit"], altAns: ["lisait", "s'est ouverte"] },
+                { text: "6. Elle ___ (lire) un livre quand la porte ___ (s'ouvrir).", ans: ["lisait", "s'est ouverte"] },
                 { text: "7. Hier soir, nous ___ (regarder) un film fantastique.", ans: ["avons regardé"] },
                 { text: "8. Tu ___ (venir) me voir la semaine dernière.", ans: ["es venu", "es venue"] },
-                { text: "9. Le soleil ___ (briller) et les oiseaux ___ (chanter).", ans: ["brillait", "chantaient"], dual: true },
-                { text: "10. Il ___ (prendre) son manteau et il ___ (sortir).", ans: ["a pris", "est sorti"], dual: true }
-            ],
-            possessiv: [
-                { text: "1. C'est ___ (mein) livre.", ans: ["mon"] },
-                { text: "2. C'est ___ (deine - weibl.) copine.", ans: ["ta"] },
-                { text: "3. Ce sont ___ (seine - pl.) affaires.", ans: ["ses"] },
-                { text: "4. C'est ___ (unser) maison.", ans: ["notre"] },
-                { text: "5. Ce sont ___ (eure - pl.) cahiers.", ans: ["vos"] },
-                { text: "6. C'est ___ (ihre - pl.) école.", ans: ["leur"] },
-                { text: "7. Tu cherches ___ (dein) stylo ?", ans: ["ton"] },
-                { text: "8. Nous aimons ___ (unser) prof de français.", ans: ["notre"] },
-                { text: "9. Marie téléphone à ___ (ihr) parents.", ans: ["ses"] },
-                { text: "10. C'est ___ (mein - weibl.) guitare.", ans: ["ma"] }
-            ],
-            verben: [
-                { text: "1. Je ___ (être) très content aujourd'hui.", ans: ["suis"] },
-                { text: "2. Tu ___ (avoir) un beau vélo.", ans: ["as"] },
-                { text: "3. Il ___ (parler) français couramment.", ans: ["parle"] },
-                { text: "4. Nous ___ (finir) nos devoirs.", ans: ["finissons"] },
-                { text: "5. Vous ___ (prendre) le train.", ans: ["prenez"] },
-                { text: "6. Elles ___ (aller) à la bibliothèque.", ans: ["vont"] },
-                { text: "7. Je ___ (faire) du sport le mardi.", ans: ["fais"] },
-                { text: "8. Tu ___ (venir) avec nous ?", ans: ["viens"] },
-                { text: "9. Nous ___ (être) fatigués ce soir.", ans: ["sommes"] },
-                { text: "10. Ils ___ (avoir) une grande surprise.", ans: ["ont"] }
-            ]
-        };
-
-        function loadGrammarExercises() {
-            const topic = document.getElementById('grammar-topic-select').value;
-            const tasks = grammarData[topic];
-            const container = document.getElementById('grammar-tasks-container');
-            document.getElementById('grammar-feedback').style.display = 'none';
-            
-            container.innerHTML = '';
-            tasks.forEach((task, index) => {
-                // Ersetze ___ im Text durch ein echtes Eingabefeld
-                let htmlText = task.text.replace(/___/g, `<input type="text" class="gap-input" data-index="${index}" placeholder="Antwort...">`);
-                if (task.dual && htmlText.indexOf('input') === htmlText.lastIndexOf('input')) {
-                    // Falls zwei Lücken im Satz sind
-                    htmlText = task.text.replace(/___/g, (match, offset, string) => {
-                        return `<input type="text" class="gap-input" data-index="${index}" placeholder="Antwort...">`;
-                    });
-                }
-                container.innerHTML += `<p style="margin-bottom: 0.75rem;">${htmlText}</p>`;
-            });
-        }
-
-        function checkGrammarAnswers() {
-            const topic = document.getElementById('grammar-topic-select').value;
-            const tasks = grammarData[topic];
-            const inputs = document.querySelectorAll('.gap-input');
-            
-            let correctCount = 0;
-            let totalInputs = inputs.length;
-
-            inputs.forEach((input) => {
-                const taskIdx = parseInt(input.getAttribute('data-index'));
-                const userVal = input.value.trim().toLowerCase();
-                const correctOptions = tasks[taskIdx].ans;
-
-                // Prüfen ob die Eingabe mit einer der erlaubten Lösungen übereinstimmt
-                const isMatch = correctOptions.some(opt => opt.toLowerCase() === userVal);
-
-                if (isMatch) {
-                    input.classList.remove('wrong');
-                    input.classList.add('correct');
-                    correctCount++;
-                } else {
-                    input.classList.remove('correct');
-                    input.classList.add('wrong');
-                }
-            });
-
-            const feedback = document.getElementById('grammar-feedback');
-            feedback.style.display = 'block';
-            if (correctCount === totalInputs) {
-                feedback.style.backgroundColor = '#EBF5F0';
-                feedback.style.color = 'var(--green)';
-                feedback.innerHTML = `🎉 Perfekt! Du hast alle ${correctCount} von ${totalInputs} Aufgaben richtig gelöst!`;
-            } else {
-                feedback.style.backgroundColor = '#FDECEC';
-                feedback.style.color = 'var(--red)';
-                feedback.innerHTML = `⚠️ Du hast ${correctCount} von ${totalInputs} richtig. Die falsch markierten Felder wurden rot hervorgehoben.`;
-            }
-        }
-
-        // --- VOKABELN & FANTASY ROMAN ---
-        const vocabularyDatabase = [
-            { fr: "le grimoire", de: "das alte Zauberbuch", theme: "Magie & Natur" },
-            { fr: "la forêt", de: "der Wald", theme: "Magie & Natur" },
-            { fr: "le brouillard", de: "der Nebel", theme: "Magie & Natur" },
-            { fr: "briller", de: "schienen / glänzen", theme: "Magie & Natur" },
-            { fr: "la Bretagne", de: "die Bretagne (Region)", theme: "Reisen & Stadt" },
-            { fr: "le voyage", de: "die Reise", theme: "Reisen & Stadt" },
-            { fr: "marcher", de: "gehen /
+                {
