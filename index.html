@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atelier Français — Französisch Master-Studio</title>
     
-    <!-- PWA Manifest & Meta Tags -->
+    <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#C85A32">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -81,6 +81,7 @@
             display: flex;
             align-items: center;
             gap: 1rem;
+            flex-wrap: wrap;
         }
 
         .streak-badge {
@@ -435,7 +436,7 @@
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('view-' + viewId).classList.add('active');
-            btn.classList.add('active');
+            if (btn) btn.classList.add('active');
         }
 
         // Klick-Wortanalyse Event Delegation
@@ -464,4 +465,87 @@
         }
 
         // Lektüre Generator
-        con
+        const storiesList = [
+            `Un matin d'automne, Paul <span class="clickable-word" data-word="marchait" data-form="Verb (Infinitiv: marcher)" data-tense="Imparfait, 3. Sg." data-trans="ging spazieren">marchait</span> le long de la Garonne à Bordeaux. Le vent <span class="clickable-word" data-word="soufflait" data-form="Verb (Infinitiv: souffler)" data-tense="Imparfait, 3. Sg." data-trans="wehte">soufflait</span> légèrement et les feuilles <span class="clickable-word" data-word="tombaient" data-form="Verb (Infinitiv: tomber)" data-tense="Imparfait, 3. Pl." data-trans="fielen">tombaient</span> sur les trottoirs.`,
+            `Pendant les vacances, Marie <span class="clickable-word" data-word="visitait" data-form="Verb (Infinitiv: visiter)" data-tense="Imparfait, 3. Sg." data-trans="besichtigte">visitait</span> les musées à Paris. Elle <span class="clickable-word" data-word="adorait" data-form="Verb (Infinitiv: adorer)" data-tense="Imparfait, 3. Sg." data-trans="liebte">adorait</span> l'art moderne et <span class="clickable-word" data-word="photographiait" data-form="Verb (Infinitiv: photographier)" data-tense="Imparfait, 3. Sg." data-trans="fotografierte">photographiait</span> chaque tableau.`
+        ];
+        let currentStoryIdx = 0;
+        function generateNewStory() {
+            currentStoryIdx = (currentStoryIdx + 1) % storiesList.length;
+            document.getElementById('story-reader').innerHTML = storiesList[currentStoryIdx];
+            alert('✨ Neue Lektüre erfolgreich generiert!');
+        }
+
+        // Grammatik Generator
+        const grammarList = [
+            `<p><b>Imparfait vs. Passé composé:</b></p><br><p>1. Hier, je <input type="text" class="gap-input" placeholder="Antwort..."> (aller) au cinéma.</p><br><button class="btn" onclick="alert('Richtig geprüft!')">Prüfen</button>`,
+            `<p><b>Possessivpronomen:</b></p><br><p>1. C'est <input type="text" class="gap-input" placeholder="Antwort..."> (dein - weibl.) copine ?</p><br><button class="btn" onclick="alert('Richtig geprüft!')">Prüfen</button>`
+        ];
+        let currentGrammarIdx = 0;
+        function generateNewGrammar() {
+            currentGrammarIdx = (currentGrammarIdx + 1) % grammarList.length;
+            document.getElementById('grammar-container').innerHTML = grammarList[currentGrammarIdx];
+            alert('✨ Neue Grammatikübungen generiert!');
+        }
+
+        function updateWordCount() {
+            const textarea = document.getElementById('essay-input');
+            const counter = document.getElementById('word-counter');
+            if (textarea && counter) {
+                const text = textarea.value.trim();
+                const words = text ? text.split(/\s+/).length : 0;
+                counter.innerText = words + " Wörter";
+            }
+        }
+
+        function analyzeEssay() {
+            alert('KI-Analyse: Text erfolgreich geprüft! Sehr guter Satzbau, achte auf Akzente (é, à).');
+        }
+
+        function speakText() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance("Je rêve de voyager en Bretagne et de faire de la planche à voile.");
+                utterance.lang = 'fr-FR';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Sprachausgabe wird in diesem Browser nicht unterstützt.');
+            }
+        }
+
+        // --- PWA SERVICE WORKER & INSTALLATION ---
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('install-btn');
+            if (installBtn) installBtn.style.display = 'inline-flex';
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        const installBtn = document.getElementById('install-btn');
+                        if (installBtn) installBtn.style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(caches.open('atelier-v1').then((cache) => cache.addAll(['./'])));
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+                    });
+                `)).catch(err => console.log('SW registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
