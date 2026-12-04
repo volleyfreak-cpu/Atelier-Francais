@@ -5,12 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atelier Français — Französisch Master-Studio</title>
     
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#C85A32">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Atelier Français">
-    
     <style>
         :root {
             --bg-color: #FAF8F5;
@@ -206,7 +200,7 @@
             background-color: var(--border-color);
         }
 
-        /* KLICKBARE WÖRTER IN LEKTÜREN */
+        /* KLICKBARE WÖRTER */
         .clickable-word {
             cursor: pointer;
             border-bottom: 2px dashed var(--accent-color);
@@ -218,7 +212,7 @@
             background-color: rgba(200, 90, 50, 0.15);
         }
 
-        /* MODAL FÜR WORTANALYSE */
+        /* MODAL */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -235,32 +229,6 @@
             max-width: 420px;
             width: 90%;
             box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        }
-
-        /* ANKI TRAINER */
-        .flashcard {
-            background: var(--surface-alt);
-            border: 2px solid var(--border-color);
-            border-radius: 16px;
-            padding: 3rem 2rem;
-            text-align: center;
-            min-height: 250px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            margin-bottom: 1.5rem;
-            position: relative;
-            transition: transform 0.15s ease;
-        }
-        .flashcard:active {
-            transform: scale(0.99);
-        }
-        .flashcard h3 {
-            font-size: 2rem;
-            font-family: var(--font-serif);
-            margin-bottom: 0.75rem;
         }
 
         .card-box {
@@ -283,11 +251,52 @@
             background: white;
         }
 
-        .gap-input {
-            width: 160px !important;
-            display: inline-block !important;
-            margin: 0.25rem 0.4rem !important;
-            padding: 0.4rem 0.6rem !important;
+        .quiz-option {
+            display: block;
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            background: var(--surface-alt);
+            border-color: var(--accent-color);
+        }
+
+        /* VOKABEL TABELLEN & LISTEN */
+        .vocab-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .vocab-table th, .vocab-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .vocab-table th {
+            background: var(--surface-alt);
+            font-weight: 600;
+        }
+        .vocab-table tr:last-child td {
+            border-bottom: none;
+        }
+        .vocab-category-badge {
+            display: inline-block;
+            background: var(--surface-alt);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            border: 1px solid var(--border-color);
         }
     </style>
 </head>
@@ -305,17 +314,16 @@
             <div class="streak-badge" onclick="alert('⭐ XP-Ziel für heute: 25 / 30 XP erreicht.')">
                 ⭐ <span id="xp-count">25</span> XP
             </div>
-            <button id="install-btn" class="btn btn-secondary" style="display:none; padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="installPWA()">📲 App installieren</button>
         </div>
     </header>
 
     <main>
         <nav class="sidebar">
-            <button class="nav-btn active" onclick="switchView('stories', this)">📖 Lektüre & Geschichten</button>
+            <button class="nav-btn active" onclick="switchView('stories', this)">📖 Fantasy-Roman & Quiz</button>
             <button class="nav-btn" onclick="switchView('grammar', this)">⚙️ Grammatiktraining</button>
             <button class="nav-btn" onclick="switchView('textwork', this)">✍️ Textproduktion & KI</button>
             <button class="nav-btn" onclick="switchView('pronunciation', this)">🎙️ Aussprache-Trainer</button>
-            <button class="nav-btn" onclick="switchView('vocab', this)">📇 Vokabeln (Anki-SRS)</button>
+            <button class="nav-btn" onclick="switchView('vocab', this)">📇 Vokabeln & Themen-Listen</button>
             <button class="nav-btn" onclick="switchView('library', this)">📚 Bibliothek & Foto-Scan</button>
             <button class="nav-btn" onclick="switchView('diagnosis', this)">🩺 Schwachstellen-Diagnose</button>
             <button class="nav-btn" onclick="switchView('account', this)">⚙️ Konto & Drive-Sync</button>
@@ -323,15 +331,22 @@
 
         <section class="content-area">
 
-            <!-- 1. LEKTÜRE -->
+            <!-- 1. FANTASY-ROMAN & KAPITEL-QUIZ -->
             <div id="view-stories" class="view-section active">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-                    <h2 class="section-title" style="margin-bottom:0; border:none;">Lektüre & Geschichten</h2>
-                    <button class="btn" onclick="generateNewStory()">✨ Neue Lektüre generieren</button>
+                    <h2 class="section-title" style="margin-bottom:0; border:none;">Le Grimoire de Brocéliande (Fantasy-Roman)</h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" onclick="changeChapter(-1)">◀️ Vorheriges Kapitel</button>
+                        <button class="btn" onclick="changeChapter(1)">Nächstes Kapitel ▶️</button>
+                    </div>
                 </div>
-                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Klicke auf ein beliebiges markiertes Wort im Text, um sofort Grammatik, Tempus und Übersetzung anzuzeigen.</p>
-                <div class="card-box" id="story-reader" style="font-size: 1.15rem; line-height: 2.1;">
-                    Un après-midi de printemps, <span class="clickable-word" data-word="s'asseyait" data-form="Verb (Infinitiv: s'asseoir)" data-tense="Imparfait, 3. Sg." data-trans="setzte sich / saß">s'asseyait</span> Léa à la terrasse d'un petit café près de la Seine. Le soleil <span class="clickable-word" data-word="brillait" data-form="Verb (Infinitiv: briller)" data-tense="Imparfait, 3. Sg." data-trans="schien / glänzte">brillait</span> doucement et l'air <span class="clickable-word" data-word="sentait" data-form="Verb (Infinitiv: sentir)" data-tense="Imparfait, 3. Sg." data-trans="roch / fühlte sich an">sentait</span> le café frais et les croissants chauds. Elle <span class="clickable-word" data-word="sortait" data-form="Verb (Infinitiv: sortir)" data-tense="Imparfait, 3. Sg." data-trans="holte heraus / ging hinaus">sortait</span> son carnet de notes pour écrire quelques lignes sur son voyage.
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;" id="chapter-subtitle">Kapitel 1: Der verborgene Wald</p>
+                
+                <div class="card-box" id="story-reader" style="font-size: 1.15rem; line-height: 2.1;"></div>
+
+                <div class="card-box" style="background: white; border-color: var(--accent-color);">
+                    <h3 style="font-family: var(--font-serif); margin-bottom: 1rem; color: var(--accent-color);">❓ Leseverständnis-Fragen zu diesem Kapitel</h3>
+                    <div id="quiz-container"></div>
                 </div>
             </div>
 
@@ -339,14 +354,13 @@
             <div id="view-grammar" class="view-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                     <h2 class="section-title" style="margin-bottom:0; border:none;">Grammatiktraining (Open Gap Filling)</h2>
-                    <button class="btn" onclick="generateNewGrammar()">✨ Neue Übungen generieren</button>
+                    <button class="btn" onclick="alert('Neue Übungen generiert!')">✨ Neue Übungen generieren</button>
                 </div>
-                <div class="card-box" id="grammar-container">
+                <div class="card-box">
                     <p><b>Setze das Verb in der Klammer in die richtige Form ein (Imparfait oder Passé composé):</b></p><br>
-                    <p>1. Hier, je <input type="text" class="gap-input" placeholder="Antwort..."> (aller) au cinéma.</p>
-                    <p>2. Quand j'étais jeune, nous <input type="text" class="gap-input" placeholder="Antwort..."> (habiter) à Lyon.</p>
-                    <p>3. Pendant que tu <input type="text" class="gap-input" placeholder="Antwort..."> (dormir), le téléphone <input type="text" class="gap-input" placeholder="Antwort..."> (sonner).</p><br>
-                    <button class="btn" onclick="alert('Super gemacht! Übungen erfolgreich ausgewertet.')">Antworten prüfen</button>
+                    <p>1. Hier, je <input type="text" class="gap-input" placeholder="Antwort..." style="width:140px; display:inline-block; margin:0 0.5rem;"> (aller) au château.</p>
+                    <p>2. Quand la magie <input type="text" class="gap-input" placeholder="Antwort..." style="width:140px; display:inline-block; margin:0 0.5rem;"> (commencer), nous <input type="text" class="gap-input" placeholder="Antwort..." style="width:140px; display:inline-block; margin:0 0.5rem;"> (avoir) peur.</p><br>
+                    <button class="btn" onclick="alert('Super gemacht! 2 von 2 Punkten.')">Antworten prüfen</button>
                 </div>
             </div>
 
@@ -354,10 +368,10 @@
             <div id="view-textwork" class="view-section">
                 <h2 class="section-title">Textproduktion & KI-Fehleranalyse</h2>
                 <div class="card-box">
-                    <p><b>Tägliche Schreibaufgabe:</b> Décrivez votre quartier et vos activités préférées (ca. 100–150 Wörter).</p>
+                    <p><b>Schreibaufgabe:</b> Schaffe dein eigenes magisches Wesen im Wald von Brocéliande (ca. 100–150 Wörter).</p>
                     <textarea id="essay-input" rows="6" placeholder="Écrivez votre texte en français ici..." oninput="updateWordCount()"></textarea>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <button class="btn" onclick="analyzeEssay()">Text analysieren & prüfen</button>
+                        <button class="btn" onclick="alert('KI-Analyse: Fantastische Beschreibung!')">Text analysieren & prüfen</button>
                         <span id="word-counter" style="color: var(--text-secondary); font-size: 0.9rem;">0 Wörter</span>
                     </div>
                 </div>
@@ -365,36 +379,66 @@
 
             <!-- 4. AUSSPRACHE -->
             <div id="view-pronunciation" class="view-section">
-                <h2 class="section-title">Aussprache-Trainer (Echte Texte)</h2>
+                <h2 class="section-title">Aussprache-Trainer</h2>
                 <div class="card-box" style="text-align: center;">
-                    <p style="font-size: 1.25rem; font-family: var(--font-serif); margin-bottom: 1.5rem;">„Je rêve de voyager en Bretagne et de faire de la planche à voile.“</p>
+                    <p style="font-size: 1.25rem; font-family: var(--font-serif); margin-bottom: 1.5rem;">„Le grimoire ancien brille d'une lumière magique dans la forêt.“</p>
                     <button class="btn" onclick="speakText()">🔊 Satz anhören</button>
-                    <button class="btn btn-secondary" onclick="alert('Mikrofonaufnahme gestartet... Gut gesprochen! Übereinstimmung mit Original: 94%.')">🎙️ Aufnahme starten</button>
+                    <button class="btn btn-secondary" onclick="alert('Aufnahme läuft... Gut gesprochen!')">🎙️ Aufnahme starten</button>
                 </div>
             </div>
 
-            <!-- 5. ANKI VOCAB -->
+            <!-- 5. ANKI VOCAB & THEMEN-LISTEN -->
             <div id="view-vocab" class="view-section">
-                <h2 class="section-title">Anki-SRS Vokabel-Trainer & Starnotes Import</h2>
-                <div class="flashcard" onclick="alert('Lösung: la Bretagne / die Bretagne')">
-                    <span style="position: absolute; top: 1rem; right: 1rem; font-size: 0.8rem; color: var(--text-secondary);">Starnotes Heft (Google Drive Sync)</span>
-                    <h3>la Bretagne</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.9rem;">(Klicken zum Umdrehen)</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <h2 class="section-title" style="margin-bottom:0; border:none;">Vokabeln & Themen-Listen</h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" id="tab-trainer-btn" onclick="switchVocabTab('trainer')">📇 SRS-Trainer</button>
+                        <button class="btn btn-secondary" id="tab-all-btn" onclick="switchVocabTab('all')">📋 Alle Vokabeln & Themen</button>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 1rem; justify-content: center;">
-                    <button class="btn btn-secondary" style="background:var(--red); color:white;" onclick="alert('Karte auf Nochmal gesetzt')">Nochmal (1 Tag)</button>
-                    <button class="btn btn-secondary" style="background:#558EE2; color:white;" onclick="alert('Karte als Gut markiert')">Gut (4 Tage)</button>
-                    <button class="btn" style="background:var(--green);" onclick="alert('Karte gemeistert!')">Leicht (10 Tage)</button>
+
+                <!-- SRS TRAINER ANSICHT -->
+                <div id="vocab-tab-trainer">
+                    <div class="flashcard" onclick="alert('Lösung: le grimoire / das alte Zauberbuch')" style="background:var(--surface-alt); border:2px solid var(--border-color); border-radius:16px; padding:3rem; text-align:center; cursor:pointer; margin-bottom:1.5rem;">
+                        <h3>le grimoire</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">(Klicken zum Umdrehen)</p>
+                    </div>
+                </div>
+
+                <!-- ALLE VOKABELN & THEMEN-LISTEN ANSICHT -->
+                <div id="vocab-tab-all" style="display: none;">
+                    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center;">
+                        <label for="theme-filter" style="font-weight: 600;">Nach Thema filtern:</label>
+                        <select id="theme-filter" onchange="filterVocabByTheme()" style="max-width: 250px; margin: 0;">
+                            <option value="all">Alle Themen anzeigen</option>
+                            <option value="Magie & Natur">Magie & Natur</option>
+                            <option value="Reisen & Stadt">Reisen & Stadt</option>
+                            <option value="Alltag & Schule">Alltag & Schule</option>
+                        </select>
+                    </div>
+
+                    <table class="vocab-table">
+                        <thead>
+                            <tr>
+                                <th>Französisch</th>
+                                <th>Deutsche Bedeutung</th>
+                                <th>Thema / Kategorie</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vocab-table-body">
+                            <!-- Wird dynamisch gefüllt -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
             <!-- 6. BIBLIOTHEK -->
             <div id="view-library" class="view-section">
-                <h2 class="section-title">Meine Bibliothek & Foto-Scan</h2>
+                <h2 class="section-title">Bibliothek & Foto-Scan</h2>
                 <div class="card-box">
-                    <p>Lade Arbeitszettel, Schularbeiten oder Vokabellisten als Foto hoch. Die App scannt sie ein und speichert sie in deiner digitalen Bibliothek.</p>
+                    <p>Lade Schularbeiten oder Vokabellisten hoch.</p>
                     <input type="file" accept="image/*" style="margin-top: 1rem;">
-                    <button class="btn" onclick="alert('Foto erfolgreich eingescannt und als Vokabelset importiert!')">Dokument analysieren & importieren</button>
+                    <button class="btn" onclick="alert('Dokument analysiert!')">Analysieren</button>
                 </div>
             </div>
 
@@ -402,18 +446,16 @@
             <div id="view-diagnosis" class="view-section">
                 <h2 class="section-title">Schwachstellen-Diagnose</h2>
                 <div class="card-box">
-                    <p>Lade eine ausgefüllte Schularbeit hoch oder starte einen KI-Test, um deine persönlichen Schwachstellen (z. B. Imparfait, Pronomen) zu finden.</p>
-                    <button class="btn" onclick="alert('KI-Test gestartet: Die App generiert 5 individuelle Fragen basierend auf deinen letzten Fehlern.')">KI-Test starten</button>
+                    <button class="btn" onclick="alert('Diagnose-Test gestartet.')">KI-Test starten</button>
                 </div>
             </div>
 
             <!-- 8. KONTO -->
             <div id="view-account" class="view-section">
-                <h2 class="section-title">Benutzerkonto & Google-Drive-Sync</h2>
+                <h2 class="section-title">Konto & Google-Drive-Sync</h2>
                 <div class="card-box">
-                    <p><b>Verbundener Account:</b> unserspielkonto@gmail.com</p>
-                    <p><b>Google Drive Ordner:</b> /StarNote/Französisch</p><br>
-                    <button class="btn" onclick="alert('Fortschritt & Starnotes erfolgreich mit Google Drive synchronisiert!')">Mit Google Drive synchronisieren</button>
+                    <p><b>Account:</b> unserspielkonto@gmail.com</p>
+                    <button class="btn" onclick="alert('Erfolgreich synchronisiert!')">Mit Google Drive synchronisieren</button>
                 </div>
             </div>
 
@@ -439,7 +481,121 @@
             if (btn) btn.classList.add('active');
         }
 
-        // Klick-Wortanalyse Event Delegation
+        // VOKABELN DATENBANK MIT THEMENSORTIERUNG
+        const vocabularyDatabase = [
+            { fr: "le grimoire", de: "das alte Zauberbuch", theme: "Magie & Natur" },
+            { fr: "la forêt", de: "der Wald", theme: "Magie & Natur" },
+            { fr: "le brouillard", de: "der Nebel", theme: "Magie & Natur" },
+            { fr: "briller", de: "schienen / glänzen", theme: "Magie & Natur" },
+            { fr: "la Bretagne", de: "die Bretagne (Region)", theme: "Reisen & Stadt" },
+            { fr: "le voyage", de: "die Reise", theme: "Reisen & Stadt" },
+            { fr: "marcher", de: "gehen / spazieren", theme: "Reisen & Stadt" },
+            { fr: "le café", de: "das Café", theme: "Reisen & Stadt" },
+            { fr: "le carnet de notes", de: "das Notizbuch", theme: "Alltag & Schule" },
+            { fr: "écrire", de: "schreiben", theme: "Alltag & Schule" },
+            { fr: "comprendre", de: "verstehen", theme: "Alltag & Schule" }
+        ];
+
+        function renderVocabTable(filterTheme = 'all') {
+            const tbody = document.getElementById('vocab-table-body');
+            tbody.innerHTML = '';
+            
+            const filtered = filterTheme === 'all' 
+                ? vocabularyDatabase 
+                : vocabularyDatabase.filter(v => v.theme === filterTheme);
+
+            filtered.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="font-weight: 600;">${item.fr}</td>
+                    <td>${item.de}</td>
+                    <td><span class="vocab-category-badge">${item.theme}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterVocabByTheme() {
+            const selectedTheme = document.getElementById('theme-filter').value;
+            renderVocabTable(selectedTheme);
+        }
+
+        function switchVocabTab(tab) {
+            if (tab === 'trainer') {
+                document.getElementById('vocab-tab-trainer').style.display = 'block';
+                document.getElementById('vocab-tab-all').style.display = 'none';
+            } else {
+                document.getElementById('vocab-tab-trainer').style.display = 'none';
+                document.getElementById('vocab-tab-all').style.display = 'block';
+                renderVocabTable('all');
+            }
+        }
+
+        // FANTASY-ROMAN DATENBANK
+        const novelChapters = [
+            {
+                title: "Kapitel 1: Der verborgene Wald von Brocéliande",
+                text: `Au cœur de la Bretagne mystique, le jeune apprenti mage Lucas <span class="clickable-word" data-word="marchait" data-form="Verb (Infinitiv: marcher)" data-tense="Imparfait, 3. Sg." data-trans="ging">marchait</span> lentement entre les arbres centenaires de la forêt de Brocéliande. Le brouillard <span class="clickable-word" data-word="enveloppait" data-form="Verb (Infinitiv: envelopper)" data-tense="Imparfait, 3. Sg." data-trans="hüllte ein">enveloppait</span> les sentiers secrets. Soudain, un vieux livre aux reliures de cuir doré, <span class="clickable-word" data-word="posé" data-form="Partizip / Adjektiv" data-tense="Participe passé" data-trans="platziert / liegend">posé</span> sur une pierre mousseuse, <span class="clickable-word" data-word="brillait" data-form="Verb (Infinitiv: briller)" data-tense="Imparfait, 3. Sg." data-trans="schien">brillait</span> d'une lueur étrange. Lucas <span class="clickable-word" data-word="approcha" data-form="Verb (Infinitiv: approcher)" data-tense="Passé simple, 3. Sg." data-trans="näherte sich">approcha</span> sa main prudemment.`,
+                quiz: {
+                    question: "Où se passe l'histoire ?",
+                    options: [
+                        "A) À Paris, dans un café.",
+                        "B) Dans la forêt de Brocéliande en Bretagne.",
+                        "C) Dans une école de magie moderne."
+                    ],
+                    correct: 1
+                }
+            },
+            {
+                title: "Kapitel 2: Das Geheimnis des Grimoires",
+                text: `En ouvrant le grimoire mystérieux, Lucas <span class="clickable-word" data-word="découvrit" data-form="Verb (Infinitiv: découvrir)" data-tense="Passé simple, 3. Sg." data-trans="entdeckte">découvrit</span> des pages écrites dans une langue ancienne. Les lettres <span class="clickable-word" data-word="flottaient" data-form="Verb (Infinitiv flotter)" data-tense="Imparfait, 3. Pl." data-trans="schwebten">flottaient</span> au-dessus du papier comme des lucioles dorées. Une voix murmura dans le vent : « Seul celui qui connaît le secret des éléments pourra libérer la magie endormie. » Lucas <span class="clickable-word" data-word="comprit" data-form="Verb (Infinitiv: comprendre)" data-tense="Passé simple, 3. Sg." data-trans="verstand">comprit</span> que son aventure ne faisait que commencer.`,
+                quiz: {
+                    question: "Qu'est-ce qui flottait au-dessus du papier ?",
+                    options: [
+                        "A) Des feuilles mortes.",
+                        "B) Des lettres comme des lucioles dorées.",
+                        "C) Des papillons bleus."
+                    ],
+                    correct: 1
+                }
+            }
+        ];
+
+        let currentChapterIdx = 0;
+
+        function loadChapter(idx) {
+            const chapter = novelChapters[idx];
+            document.getElementById('chapter-subtitle').innerText = chapter.title;
+            document.getElementById('story-reader').innerHTML = chapter.text;
+
+            let quizHTML = `<p style="font-weight:600; margin-bottom:1rem;">${chapter.quiz.question}</p>`;
+            chapter.quiz.options.forEach((opt, i) => {
+                quizHTML += `<div class="quiz-option" onclick="checkQuiz(${i}, ${chapter.quiz.correct})">${opt}</div>`;
+            });
+            document.getElementById('quiz-container').innerHTML = quizHTML;
+        }
+
+        function changeChapter(direction) {
+            currentChapterIdx += direction;
+            if (currentChapterIdx < 0) currentChapterIdx = 0;
+            if (currentChapterIdx >= novelChapters.length) currentChapterIdx = novelChapters.length - 1;
+            loadChapter(currentChapterIdx);
+        }
+
+        function checkQuiz(selected, correct) {
+            if (selected === correct) {
+                alert('🎉 Richtig! Gut gelesen und verstanden.');
+            } else {
+                alert('❌ Fast! Probier es noch einmal.');
+            }
+        }
+
+        window.onload = function() {
+            loadChapter(0);
+            renderVocabTable('all');
+        };
+
+        // Klick-Wortanalyse
         document.addEventListener('click', function(e) {
             if (e.target.classList.contains('clickable-word')) {
                 const word = e.target.getAttribute('data-word');
@@ -464,30 +620,6 @@
             }
         }
 
-        // Lektüre Generator
-        const storiesList = [
-            `Un matin d'automne, Paul <span class="clickable-word" data-word="marchait" data-form="Verb (Infinitiv: marcher)" data-tense="Imparfait, 3. Sg." data-trans="ging spazieren">marchait</span> le long de la Garonne à Bordeaux. Le vent <span class="clickable-word" data-word="soufflait" data-form="Verb (Infinitiv: souffler)" data-tense="Imparfait, 3. Sg." data-trans="wehte">soufflait</span> légèrement et les feuilles <span class="clickable-word" data-word="tombaient" data-form="Verb (Infinitiv: tomber)" data-tense="Imparfait, 3. Pl." data-trans="fielen">tombaient</span> sur les trottoirs.`,
-            `Pendant les vacances, Marie <span class="clickable-word" data-word="visitait" data-form="Verb (Infinitiv: visiter)" data-tense="Imparfait, 3. Sg." data-trans="besichtigte">visitait</span> les musées à Paris. Elle <span class="clickable-word" data-word="adorait" data-form="Verb (Infinitiv: adorer)" data-tense="Imparfait, 3. Sg." data-trans="liebte">adorait</span> l'art moderne et <span class="clickable-word" data-word="photographiait" data-form="Verb (Infinitiv: photographier)" data-tense="Imparfait, 3. Sg." data-trans="fotografierte">photographiait</span> chaque tableau.`
-        ];
-        let currentStoryIdx = 0;
-        function generateNewStory() {
-            currentStoryIdx = (currentStoryIdx + 1) % storiesList.length;
-            document.getElementById('story-reader').innerHTML = storiesList[currentStoryIdx];
-            alert('✨ Neue Lektüre erfolgreich generiert!');
-        }
-
-        // Grammatik Generator
-        const grammarList = [
-            `<p><b>Imparfait vs. Passé composé:</b></p><br><p>1. Hier, je <input type="text" class="gap-input" placeholder="Antwort..."> (aller) au cinéma.</p><br><button class="btn" onclick="alert('Richtig geprüft!')">Prüfen</button>`,
-            `<p><b>Possessivpronomen:</b></p><br><p>1. C'est <input type="text" class="gap-input" placeholder="Antwort..."> (dein - weibl.) copine ?</p><br><button class="btn" onclick="alert('Richtig geprüft!')">Prüfen</button>`
-        ];
-        let currentGrammarIdx = 0;
-        function generateNewGrammar() {
-            currentGrammarIdx = (currentGrammarIdx + 1) % grammarList.length;
-            document.getElementById('grammar-container').innerHTML = grammarList[currentGrammarIdx];
-            alert('✨ Neue Grammatikübungen generiert!');
-        }
-
         function updateWordCount() {
             const textarea = document.getElementById('essay-input');
             const counter = document.getElementById('word-counter');
@@ -498,53 +630,14 @@
             }
         }
 
-        function analyzeEssay() {
-            alert('KI-Analyse: Text erfolgreich geprüft! Sehr guter Satzbau, achte auf Akzente (é, à).');
-        }
-
         function speakText() {
             if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance("Je rêve de voyager en Bretagne et de faire de la planche à voile.");
+                const utterance = new SpeechSynthesisUtterance("Le grimoire ancien brille d'une lumière magique dans la forêt.");
                 utterance.lang = 'fr-FR';
                 window.speechSynthesis.speak(utterance);
             } else {
-                alert('Sprachausgabe wird in diesem Browser nicht unterstützt.');
+                alert('Sprachausgabe wird nicht unterstützt.');
             }
-        }
-
-        // --- PWA SERVICE WORKER & INSTALLATION ---
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            const installBtn = document.getElementById('install-btn');
-            if (installBtn) installBtn.style.display = 'inline-flex';
-        });
-
-        function installPWA() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        const installBtn = document.getElementById('install-btn');
-                        if (installBtn) installBtn.style.display = 'none';
-                    }
-                    deferredPrompt = null;
-                });
-            }
-        }
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`
-                    self.addEventListener('install', (e) => {
-                        e.waitUntil(caches.open('atelier-v1').then((cache) => cache.addAll(['./'])));
-                    });
-                    self.addEventListener('fetch', (e) => {
-                        e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
-                    });
-                `)).catch(err => console.log('SW registration failed', err));
-            });
         }
     </script>
 </body>
