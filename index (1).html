@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#C85A32"><title>Atelier Français – Französisch Master-Studio</title>
+<style>
+:root{--bg:#FAF8F5;--card:#FFFFFF;--ink:#182232;--muted:#5d6878;--acc:#C85A32;--ok:#3D6B58;--bad:#D94E4E;--line:#e6dfd5;
+--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-theme=dark]{--bg:#141b26;--card:#1d2735;--ink:#eef0f3;--muted:#9aa6b8;--line:#2e3a4b;--acc:#E07A52}
+[data-theme=dark] nav button:hover,[data-theme=dark] nav button.on,[data-theme=dark] .w:hover{background:#2a3647}
+[data-theme=dark] .opt.ok,[data-theme=dark] input.ok,[data-theme=dark] .fb.ok{background:#1f3a30;color:#8fd0b2}
+[data-theme=dark] .opt.no,[data-theme=dark] input.no,[data-theme=dark] .fb.no{background:#432529;color:#f0a0a0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0 0 .5em}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 28px;border-bottom:2px solid var(--ink);background:var(--card)}
+header h1{font-size:2rem;margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--muted);font-style:italic;font-family:var(--serif)}
+.stats{display:flex;gap:10px}
+.pill{border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;background:var(--bg)}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 90px)}
+nav{padding:20px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+nav button{text-align:left;background:none;border:0;border-left:3px solid transparent;padding:10px 12px;font:inherit;cursor:pointer;color:var(--ink);border-radius:0 6px 6px 0}
+nav button:hover{background:#f1ece4}
+nav button.on{border-left-color:var(--acc);background:#f6e9e2;font-weight:600}
+main{padding:28px;max-width:900px;width:100%}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;margin-bottom:18px}
+button.b,select,input[type=text],textarea{font:inherit}
+button.b{background:var(--acc);color:#fff;border:0;border-radius:4px;padding:9px 16px;cursor:pointer;font-weight:600}
+button.b.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+button.b:hover{filter:brightness(1.07)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+select,input[type=text],textarea{border:1.5px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:140px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.story{font-family:var(--serif);font-size:1.25rem;line-height:1.9;max-width:62ch}
+.w{border-bottom:2px dotted var(--acc);cursor:pointer;color:var(--acc)}
+.w:hover{background:#f6e9e2}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border:1.5px solid var(--line);background:var(--card);border-radius:4px;cursor:pointer;font:inherit;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt.ok,input.ok{background:#e4efe9;border-color:var(--ok)}
+.opt.no,input.no{background:#fbe6e6;border-color:var(--bad)}
+.fb{margin-top:10px;padding:10px 14px;border-radius:4px;font-weight:600;display:none}
+.fb.show{display:block}.fb.ok{background:#e4efe9;color:var(--ok)}.fb.no{background:#fbe6e6;color:var(--bad)}
+.conj{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;align-items:center;max-width:380px}
+.conj label{text-align:right;color:var(--muted)}
+.fix{grid-column:2;color:var(--bad);font-size:.9rem;margin-top:-4px}
+.gap{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.gap input{width:130px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.badge{font-size:.8rem;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:2px 10px}
+.flash{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-size:1.8rem;border:2px solid var(--ink);border-radius:6px;cursor:pointer;background:var(--bg);padding:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs .b{padding:7px 12px}
+.modal{position:fixed;inset:0;background:rgba(24,34,50,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal>div{background:var(--card);border-radius:6px;padding:24px;max-width:380px;width:100%}
+.muted{color:var(--muted)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}nav button.on{border-bottom-color:var(--acc)}main{padding:16px}header{padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Atelier Français</h1><p>Französisch Master-Studio</p></div>
+  <div class="stats"><button class="b alt" id="th">Dunkelmodus</button><span class="pill" id="streak"></span><span class="pill" id="xp"></span></div>
+</header>
+<div class="layout">
+<nav id="nav"></nav>
+<main>
+
+<section id="roman">
+  <h2>Le Grimoire de Brocéliande</h2>
+  <div class="row"><button class="b alt" id="prev">Zurück</button><select id="chsel"></select><button class="b alt" id="next">Weiter</button></div>
+  <div class="card"><h3 id="chtitle"></h3><p class="story" id="story"></p><p class="muted">Tippe auf ein markiertes Wort für die Wortanalyse.</p></div>
+  <div class="card"><h3>Leseverständnis</h3><p id="rq"></p><div id="ro"></div><div class="fb" id="rfb"></div></div>
+</section>
+
+<section id="daily">
+  <h2>Tägliche Mini-Herausforderung</h2>
+  <div class="card"><p id="dq" style="font-size:1.15rem"></p>
+    <div class="row"><input type="text" id="da" size="34" autocomplete="off"><button class="b" id="dchk">Prüfen</button></div>
+    <div class="fb" id="dfb"></div></div>
+</section>
+
+<section id="conj">
+  <h2>Konjugations-Trainer</h2>
+  <div class="row"><select id="cv"></select><select id="ct"></select><button class="b" id="cgo">Neu starten</button><button class="b alt" id="crand">Zufällige Kombination</button></div>
+  <div class="card"><h3 id="ctitle"></h3><div class="conj" id="cform"></div>
+    <div class="row"><button class="b" id="cchk">Prüfen</button><button class="b alt" id="csol">Lösungen anzeigen</button></div>
+    <div class="fb" id="cfb"></div></div>
+</section>
+
+<section id="gram">
+  <h2>Grammatiktraining</h2>
+  <div class="row"><select id="gt"></select></div>
+  <div class="card"><div id="gq"></div><div class="row"><button class="b" id="gchk">Antworten prüfen &amp; korrigieren</button></div><div class="fb" id="gfb"></div></div>
+</section>
+
+<section id="text">
+  <h2>Textproduktion &amp; KI</h2>
+  <div class="card"><p>Beschreibe ein magisches Wesen, dem du in Brocéliande begegnest. Schreibe mindestens fünf Sätze auf Französisch.</p>
+    <textarea id="wt" placeholder="Dans la forêt de Brocéliande, j'ai rencontré…"></textarea>
+    <div class="row"><span class="pill" id="wc">0 Wörter</span><button class="b" id="wa">Text prüfen</button></div><div class="fb" id="wfb"></div></div>
+</section>
+
+<section id="aus">
+  <h2>Aussprache-Trainer</h2>
+  <div class="card"><p class="story" id="ps">La forêt de Brocéliande cache un grimoire ancien.</p>
+    <div class="row"><button class="b" id="pl">Satz anhören</button><button class="b alt" id="pr">Aufnahme starten</button></div><p id="pro" class="muted" role="status"></p></div>
+</section>
+
+<section id="vok">
+  <h2>Vokabeln, Quiz &amp; Anki</h2>
+  <div class="tabs" id="vtabs"></div>
+  <div id="vbody"></div>
+</section>
+
+<section id="more">
+  <h2>Bibliothek, Diagnose &amp; Konto</h2>
+  <div class="card"><h3>Bibliothek &amp; Foto-Scan</h3><div class="row"><input type="file" accept="image/*" id="ph"><button class="b" id="pa">Text erkennen</button></div><div id="po" class="row"></div></div>
+  <div class="card"><h3>Schwachstellen-Diagnose</h3><button class="b" id="dg">Diagnose starten</button><div id="dgo"></div></div>
+  <div class="card"><h3>Fortschritt sichern</h3><p class="muted">Sichere deinen Fortschritt als Datei, zum Beispiel in Google Drive, und lade ihn auf einem anderen Gerät wieder hoch.</p><div class="row"><button class="b" id="ex2">Fortschritt exportieren</button><label class="b alt" style="cursor:pointer">Fortschritt importieren<input type="file" accept=".json,application/json" id="im2" hidden></label></div></div>
+</section>
+
+</main></div>
+<div class="modal" id="modal"><div id="mbody"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const today=()=>new Date().toISOString().slice(0,10);
+const dayNum=()=>Math.floor(Date.now()/864e5);
+
+/* ---------- Speicher ---------- */
+let S={ch:0,xp:0,streak:0,last:'',daily:'',score:0,quiz:{},vocab:[],box:{},err:{},theme:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('atelier')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('atelier',JSON.stringify(S))}catch(e){}};
+const miss=k=>{S.err[k]=(S.err[k]||0)+1;save()};
+function head(){$('#streak').textContent='Streak: '+S.streak+' Tage';$('#xp').textContent=S.xp+' XP'}
+function addXP(n){S.xp+=n;save();head()}
+
+/* ---------- Navigation ---------- */
+const SECS=[['roman','Roman & Quiz'],['daily','Tagesaufgabe'],['conj','Konjugation'],['gram','Grammatik'],['text','Textproduktion'],['aus','Aussprache'],['vok','Vokabeln & Anki'],['more','Bibliothek & Konto']];
+SECS.forEach(([id,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.id=id;b.onclick=()=>show(id);$('#nav').appendChild(b)});
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));if(id==='daily')dailyInit();if(id==='vok')vTab(vt)}
+
+/* ---------- Roman ---------- */
+const W={marchait:['marchait','marcher','Imparfait','ging / lief'],murmuraient:['murmuraient','murmurer','Imparfait','flüsterten'],découvrit:['découvrit','découvrir','Passé simple','entdeckte'],cachée:['cachée','cacher','Participe passé','versteckt'],
+trouva:['trouva','trouver','Passé simple','fand'],brillait:['brillait','briller','Imparfait','leuchtete'],ouvrit:['ouvrit','ouvrir','Passé simple','öffnete'],lut:['lut','lire','Passé simple','las'],
+attendaient:['attendaient','attendre','Imparfait','warteten auf'],prit:['prit','prendre','Passé simple','nahm'],avança:['avança','avancer','Passé simple','ging voran'],dit:['dit','dire','Passé simple','sagte'],apparut:['apparut','apparaître','Passé simple','erschien'],sourit:['sourit','sourire','Passé simple','lächelte'],tendit:['tendit','tendre','Passé simple','streckte aus'],choisie:['choisie','choisir','Participe passé','ausgewählt']};
+const CH=[
+{t:'Kapitel 1: Der verborgene Wald',x:"Léa {marchait} dans la forêt de Brocéliande. Les arbres {murmuraient} des secrets anciens. Soudain, elle {découvrit} une porte {cachée} sous les racines.",q:'Was entdeckt Léa im Wald?',o:['Eine versteckte Tür unter den Wurzeln','Einen Drachen','Ein altes Schiff'],a:0},
+{t:'Kapitel 2: Das Geheimnis des Grimoires',x:"Derrière la porte, Léa {trouva} un grimoire. Le livre {brillait} d'une lumière dorée. Elle {ouvrit} la première page et {lut} un nom : Viviane.",q:'Welchen Namen liest Léa auf der ersten Seite?',o:['Merlin','Viviane','Morgane'],a:1},
+{t:'Kapitel 3: Die Prüfung der Elemente',x:"Quatre épreuves {attendaient} Léa : l'eau, le feu, la terre et l'air. Elle {prit} une grande respiration et {avança}. À la fin, le grimoire lui {dit} : tu es prête.",q:'Welche vier Elemente prüfen Léa?',o:['Wasser, Feuer, Erde, Luft','Licht, Schatten, Holz, Eisen','Sonne, Mond, Sterne, Wind'],a:0},
+{t:'Kapitel 4: Die Dame vom See',x:"Viviane {apparut} au bord du lac. Elle {sourit} et {tendit} la main à Léa. « Le grimoire t'a {choisie} », murmura-t-elle.",q:'Wer erscheint am Ufer des Sees?',o:['Morgane','Merlin','Viviane'],a:2}];
+CH.forEach((c,i)=>$('#chsel').add(new Option(c.t,i)));
+function roman(){
+  const c=CH[S.ch];$('#chsel').value=S.ch;$('#chtitle').textContent=c.t;
+  $('#story').innerHTML=esc(c.x).replace(/\{([^}]+)\}/g,(m,w)=>`<span class="w" tabindex="0" role="button" data-w="${w}">${w}</span>`);
+  $('#rq').textContent=c.q;$('#rfb').className='fb';
+  $('#ro').innerHTML='';
+  c.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{
+    const ok=i===c.a;
+    [...$('#ro').children].forEach((x,j)=>{x.classList.toggle('ok',j===c.a);if(j===i&&!ok)x.classList.add('no')});
+    const f=$('#rfb');f.className='fb show '+(ok?'ok':'no');
+    if(ok){if(!S.quiz[S.ch]){S.quiz[S.ch]=1;addXP(5);f.textContent='Richtig! +5 XP'}else f.textContent='Richtig! (XP schon erhalten)'}
+    else{miss('Leseverständnis');f.textContent='Leider falsch. Die richtige Antwort ist markiert.'}};$('#ro').appendChild(b)});
+}
+function openWord(w){const d=W[w];if(!d)return;$('#mbody').innerHTML=`<h3>${esc(d[0])}</h3><p><b>Infinitiv:</b> ${esc(d[1])}<br><b>Tempus:</b> ${esc(d[2])}<br><b>Bedeutung:</b> ${esc(d[3])}</p><button class="b" id="mx">Schließen</button>`;$('#modal').classList.add('on');$('#mx').onclick=()=>$('#modal').classList.remove('on');$('#mx').focus()}
+$('#story').onclick=e=>{if(e.target.dataset.w)openWord(e.target.dataset.w)};
+$('#story').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.w)openWord(e.target.dataset.w)};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+$('#prev').onclick=()=>{S.ch=(S.ch+CH.length-1)%CH.length;save();roman()};
+$('#next').onclick=()=>{S.ch=(S.ch+1)%CH.length;save();roman()};
+$('#chsel').onchange=e=>{S.ch=+e.target.value;save();roman()};
+
+/* ---------- Daily Challenge ---------- */
+const POOL=[
+['Übersetze ins Französische: Der Wald ist dunkel.',['la forêt est sombre','le bois est sombre','la forêt est noire']],
+['Korrigiere den Fehler: Je suis allé à la école.',["je suis allé à l'école","je suis allée à l'école"]],
+['Ergänze die Verbform (Présent): Nous ___ (prendre) le train.',['prenons','nous prenons']],
+['Was bedeutet „la sorcière"?',['hexe','die hexe']],
+['Übersetze ins Französische: Ich habe ein Buch.',["j'ai un livre"]],
+['Was bedeutet „la forêt"?',['wald','der wald']]];
+let dTask;
+function dailyInit(){dTask=POOL[dayNum()%POOL.length];$('#dq').textContent=dTask[0];const done=S.daily===today();$('#da').disabled=done;$('#dchk').disabled=done;const f=$('#dfb');if(done){f.className='fb show ok';f.textContent='Heute erledigt. Komm morgen wieder!'}else f.className='fb'}
+$('#dchk').onclick=()=>{const v=norm($('#da').value),f=$('#dfb');
+  if(dTask[1].map(norm).includes(v)){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=today();S.daily=today();addXP(15);dailyInit();f.className='fb show ok';f.textContent='Richtig! +15 XP, Streak: '+S.streak+' Tage'}
+  else{miss('Tagesaufgabe');f.className='fb show no';f.textContent='Noch nicht richtig. Versuch es nochmal.'}};
+
+/* ---------- Konjugation ---------- */
+const PRON=['je','tu','il/elle','nous','vous','ils/elles'];
+const PRES={être:'suis es est sommes êtes sont',avoir:'ai as a avons avez ont',aller:'vais vas va allons allez vont',faire:'fais fais fait faisons faites font',venir:'viens viens vient venons venez viennent',prendre:'prends prends prend prenons prenez prennent',parler:'parle parles parle parlons parlez parlent',finir:'finis finis finit finissons finissez finissent',vouloir:'veux veux veut voulons voulez veulent',pouvoir:'peux peux peut pouvons pouvez peuvent',savoir:'sais sais sait savons savez savent',dire:'dis dis dit disons dites disent',voir:'vois vois voit voyons voyez voient'};
+const PP={être:'été',avoir:'eu',aller:'allé',faire:'fait',venir:'venu',prendre:'pris',parler:'parlé',finir:'fini',vouloir:'voulu',pouvoir:'pu',savoir:'su',dire:'dit',voir:'vu'};
+const IMP={être:'ét',avoir:'av',aller:'all',faire:'fais',venir:'ven',prendre:'pren',parler:'parl',finir:'finiss',vouloir:'voul',pouvoir:'pouv',savoir:'sav',dire:'dis',voir:'voy'};
+const FUT={être:'ser',avoir:'aur',aller:'ir',faire:'fer',venir:'viendr',prendre:'prendr',parler:'parler',finir:'finir',vouloir:'voudr',pouvoir:'pourr',savoir:'saur',dire:'dir',voir:'verr'};
+const ETRE=['aller','venir'],TENSES=['Présent','Passé composé','Imparfait','Futur simple'];
+function forms(v,t){
+  if(t==='Présent')return PRES[v].split(' ');
+  const aux=(ETRE.includes(v)?PRES['être']:PRES['avoir']).split(' ');
+  if(t==='Passé composé')return aux.map(a=>a+' '+PP[v]);
+  if(t==='Imparfait')return['ais','ais','ait','ions','iez','aient'].map(e=>IMP[v]+e);
+  return['ai','as','a','ons','ez','ont'].map(e=>FUT[v]+e);
+}
+Object.keys(PRES).forEach(v=>$('#cv').add(new Option(v,v)));
+TENSES.forEach(t=>$('#ct').add(new Option(t,t)));
+let CF=[];
+function conjBuild(){const v=$('#cv').value,t=$('#ct').value;CF=forms(v,t);$('#ctitle').textContent=v+' – '+t;$('#cfb').className='fb';
+  $('#cform').innerHTML=CF.map((f,i)=>{const p=PRON[i]==='je'&&/^[aeiouhéèêâ]/i.test(f)?"j'":PRON[i];return`<label for="c${i}">${p}</label><input type="text" id="c${i}" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="fix" id="x${i}" hidden></div>`}).join('')}
+function okForm(i,val){const a=norm(val),t=$('#ct').value,v=$('#cv').value;if(a===norm(CF[i]))return true;
+  return t==='Passé composé'&&ETRE.includes(v)&&['','e','s','es'].some(s=>a===norm(CF[i])+s)}
+$('#cgo').onclick=conjBuild;$('#cv').onchange=$('#ct').onchange=conjBuild;
+$('#crand').onclick=()=>{const vs=Object.keys(PRES);$('#cv').value=vs[Math.random()*vs.length|0];$('#ct').value=TENSES[Math.random()*4|0];conjBuild()};
+$('#cchk').onclick=()=>{let all=true;CF.forEach((f,i)=>{const el=$('#c'+i),x=$('#x'+i),ok=okForm(i,el.value);el.className=ok?'ok':'no';x.hidden=ok;if(!ok){all=false;x.textContent='Richtig: '+f}});
+  const fb=$('#cfb');fb.className='fb show '+(all?'ok':'no');
+  if(all){const k='c'+$('#cv').value+$('#ct').value;fb.textContent='Alles richtig! +10 XP';addXP(10)}else{miss('Konjugation: '+$('#cv').value+', '+$('#ct').value);fb.textContent='Einige Formen sind falsch. Die Korrekturen stehen unter den Feldern.'}};
+$('#csol').onclick=()=>CF.forEach((f,i)=>{const el=$('#c'+i);el.value=f;el.className='';$('#x'+i).hidden=true});
+
+/* ---------- Grammatik ---------- */
+const GR={
+'Imparfait vs. Passé composé':[["Quand j'étais petit, je ___ (jouer) souvent dehors.","jouais"],["Hier, nous ___ (visiter) le château.","avons visité"],["Il ___ (pleuvoir) quand elle est sortie.","pleuvait"],["Soudain, il ___ (entendre) un bruit.","a entendu"],["Chaque été, elles ___ (aller) à la mer.","allaient"],["Hier soir, tu ___ (finir) ton livre.","as fini"],["Le ciel ___ (être) gris ce matin-là.","était"],["Ce jour-là, nous ___ (prendre) le train.","avons pris"],["Elle ___ (avoir) peur, alors elle a couru.","avait"],["Lundi dernier, je ___ (faire) un gâteau.","ai fait"]],
+'Possessivpronomen (mon, ton, son …)':[["J'aime ___ mère. (je)","ma"],["Tu as perdu ___ clés ? (tu)","tes"],["Léa lit ___ livre. (Léa)","son"],["Nous aimons ___ maison. (nous)","notre"],["Vous avez ___ passeport ? (vous)","votre"],["Ils cherchent ___ chien. (ils)","leur"],["Je range ___ affaires. (je)","mes"],["Tu connais ___ amie Marie ? (tu)","ton"],["Elle présente ___ frère. (elle)","son"],["Ils aiment ___ enfants. (ils)","leurs"]],
+'Verneinung (ne … pas)':[["Je ne ___ pas la réponse. (savoir)","sais"],["Nous ne ___ pas riches. (être)","sommes"],["Tu n'___ pas faim. (avoir)","as"],["Elle ne ___ jamais en retard. (arriver)","arrive"],["Ils ne ___ rien. (voir)","voient"],["Je ne ___ plus ici. (habiter)","habite"],["Vous ne ___ pas venir ? (pouvoir)","pouvez"],["On ne ___ personne. (connaître)","connaît"],["Il n'y ___ pas de lait. (avoir)","a"],["Nous ne ___ pas le train. (prendre)","prenons"]],
+'Verben (être, avoir, régulier)':[["Je ___ fatigué. (être)","suis"],["Nous ___ un chat. (avoir)","avons"],["Ils ___ contents. (être)","sont"],["Tu ___ faim. (avoir)","as"],["Vous ___ en retard. (être)","êtes"],["Elle ___ (parler) français.","parle"],["Nous ___ (finir) le travail.","finissons"],["Ils ___ (choisir) un livre.","choisissent"],["Vous ___ (aimer) la magie.","aimez"],["J'___ un grimoire. (avoir)","ai"]]};
+Object.keys(GR).forEach(k=>$('#gt').add(new Option(k,k)));
+function gramBuild(){const L=GR[$('#gt').value];$('#gfb').className='fb';
+  $('#gq').innerHTML=L.map((q,i)=>{const [a,b]=q[0].split('___');return`<div class="gap"><b>${i+1}.</b><span>${esc(a)}</span><input type="text" id="g${i}" autocomplete="off" aria-label="Lücke ${i+1}"><span>${esc(b)}</span></div>`}).join('')}
+$('#gt').onchange=gramBuild;
+$('#gchk').onclick=()=>{const L=GR[$('#gt').value];let n=0;
+  L.forEach((q,i)=>{const el=$('#g'+i),ok=norm(el.value)===norm(q[1]);el.className=ok?'ok':'no';if(ok)n++;else el.title='Richtig: '+q[1]});
+  const f=$('#gfb');f.className='fb show '+(n===10?'ok':'no');
+  if(n===10){f.textContent='10 von 10 – perfekt! +15 XP';addXP(15)}else{miss('Grammatik: '+$('#gt').value);f.textContent=n+' von 10 richtig. Falsche Felder zeigen die Lösung beim Darüberfahren.';L.forEach((q,i)=>{if(norm($('#g'+i).value)!==norm(q[1]))$('#g'+i).placeholder=q[1]})}};
+
+/* ---------- Textproduktion ---------- */
+function updateWordCount(){const n=($('#wt').value.trim().match(/\S+/g)||[]).length;$('#wc').textContent=n+(n===1?' Wort':' Wörter')}
+$('#wt').oninput=updateWordCount;
+$('#wa').onclick=()=>{const t=$('#wt').value.trim(),n=(t.match(/\S+/g)||[]).length,k=(t.match(/[^.!?]+[.!?]/g)||[]).length,tips=[];
+  if(k<5)tips.push('Schreibe mindestens fünf vollständige Sätze (jetzt: '+k+').');
+  if(n&&!/[éèàçêô]/i.test(t))tips.push('Kein Akzentzeichen gefunden. Prüfe é, è, à, ç.');
+  if(!/\b(était|étaient|avait|avaient|brillait|vivait)\b/i.test(t))tips.push('Beschreibungen stehen oft im Imparfait (était, avait, brillait).');
+  if(!/\b(le|la|les|un|une)\b/i.test(t))tips.push('Nutze Artikel (le, la, un, une).');
+  const f=$('#wfb');f.className='fb show '+(tips.length?'no':'ok');
+  f.innerHTML=tips.length?'Regelbasierte Prüfung (keine KI):<br>'+tips.map(esc).join('<br>'):'Gut gemacht! Alle Prüfpunkte erfüllt.';
+  if(!tips.length&&!S.tx){S.tx=1;addXP(10)}};
+
+/* ---------- Aussprache ---------- */
+$('#pl').onclick=()=>{if(!('speechSynthesis'in window))return alert('Dein Browser unterstützt die Sprachausgabe nicht.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('#ps').textContent);u.lang='fr-FR';u.rate=.9;speechSynthesis.speak(u)};
+$('#pr').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition,o=$('#pro');
+  if(!R)return o.textContent='Dein Browser unterstützt keine Spracherkennung (Chrome oder Edge funktionieren).';
+  const r=new R();r.lang='fr-FR';o.textContent='Ich höre zu. Sprich den Satz.';
+  r.onresult=e=>{const raw=e.results[0][0].transcript,cl=x=>norm(x).replace(/[,;:]/g,'').split(' '),A=cl($('#ps').textContent),H=cl(raw),p=Math.round(100*A.filter(w=>H.includes(w)).length/A.length);
+    o.textContent='Erkannt: „'+raw+'“. '+p+' % der Wörter stimmen.';if(p===100)addXP(5);else miss('Aussprache')};
+  r.onerror=()=>o.textContent='Aufnahme fehlgeschlagen. Erlaube den Mikrofonzugriff.';r.start()};
+
+/* ---------- Vokabeln ---------- */
+const BASE=[['le grimoire','das Zauberbuch','Magie & Natur'],['la sorcière','die Hexe','Magie & Natur'],['la forêt','der Wald','Magie & Natur'],['la racine','die Wurzel','Magie & Natur'],['le sort','der Zauberspruch','Magie & Natur'],['la lumière','das Licht','Magie & Natur'],
+['la gare','der Bahnhof','Reisen & Stadt'],['le billet','die Fahrkarte','Reisen & Stadt'],['la rue','die Straße','Reisen & Stadt'],['le pont','die Brücke','Reisen & Stadt'],["l'aéroport",'der Flughafen','Reisen & Stadt'],['la valise','der Koffer','Reisen & Stadt'],
+['le cahier','das Heft','Alltag & Schule'],['la leçon','die Lektion','Alltag & Schule'],['le petit-déjeuner','das Frühstück','Alltag & Schule'],['la clé','der Schlüssel','Alltag & Schule'],["l'école",'die Schule','Alltag & Schule'],['le devoir','die Hausaufgabe','Alltag & Schule']];
+const THEMES=['Magie & Natur','Reisen & Stadt','Alltag & Schule','Eigene Vokabeln'];
+const all=()=>BASE.concat(S.vocab);
+const VT=[['card','Karteikarte'],['quiz','MC-Quiz'],['list','Vokabelliste'],['imp','Import'],['anki','Anki']];
+let vt='card',cardI=0,flip=false,filt='';
+VT.forEach(([k,l])=>{const b=document.createElement('button');b.className='b alt';b.textContent=l;b.onclick=()=>vTab(k);$('#vtabs').appendChild(b)});
+function vTab(k){vt=k;const B=$('#vbody');
+  if(k==='card'){const A=all(),v=A[cardI%A.length],bx=S.box[v[0]]||0;
+    B.innerHTML=`<div class="flash" id="fl" tabindex="0" role="button">${esc(flip?v[1]:v[0])}</div><p class="muted">Fach ${bx+1} von 5. Klicke auf die Karte, um die Lösung zu sehen.</p>`+(flip?'<div class="row"><button class="b alt" id="kn">Nochmal</button><button class="b" id="kk">Gewusst</button></div>':'');
+    const tog=()=>{flip=true;vTab('card')};$('#fl').onclick=tog;$('#fl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};
+    if(flip){const nx=ok=>{S.box[v[0]]=ok?Math.min(4,bx+1):0;if(ok)addXP(2);else save();cardI=pick();flip=false;vTab('card')};$('#kn').onclick=()=>nx(0);$('#kk').onclick=()=>nx(1)}}
+  else if(k==='quiz')mcq();
+  else if(k==='list'){const L=all().filter(v=>!filt||v[2]===filt);
+    B.innerHTML=`<div class="row"><select id="vf"><option value="">Alle Themen</option>${THEMES.map(t=>`<option${t===filt?' selected':''}>${t}</option>`).join('')}</select></div><div class="card"><table><tr><th>Französisch</th><th>Deutsch</th><th>Thema</th></tr>${L.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td><td><span class="badge">${esc(v[2])}</span></td></tr>`).join('')}</table></div>`;
+    $('#vf').onchange=e=>{filt=e.target.value;vTab('list')}}
+  else if(k==='imp'){B.innerHTML=`<div class="card"><p>Eine Vokabel pro Zeile: <code>französisches Wort ; deutsche Bedeutung ; Themenkategorie</code>. Ohne Kategorie wird „Eigene Vokabeln" gesetzt.</p><textarea id="it" placeholder="le chat ; die Katze ; Alltag &amp; Schule"></textarea><div class="row"><button class="b" id="ib">Importieren</button></div><div class="fb" id="ifb"></div></div>`;
+    $('#ib').onclick=()=>{let n=0;$('#it').value.split('\n').forEach(l=>{const p=l.split(';').map(x=>x.trim());if(p[0]&&p[1]){S.vocab.push([p[0],p[1],p[2]||'Eigene Vokabeln']);n++}});save();const f=$('#ifb');f.className='fb show '+(n?'ok':'no');f.textContent=n?n+' Vokabeln importiert.':'Keine gültige Zeile gefunden. Format: Wort ; Bedeutung ; Thema';if(n)$('#it').value=''}}
+  else B.innerHTML=`<div class="card"><p>Lade deine ${all().length} Vokabeln als CSV für Anki herunter.</p><button class="b" id="ex">Anki-CSV herunterladen</button></div>`,$('#ex').onclick=exportCSV;
+}
+function pick(){const A=all(),w=A.map(v=>Math.pow(2,4-(S.box[v[0]]||0)));let x=Math.random()*w.reduce((p,q)=>p+q,0);for(let i=0;i<A.length;i++){x-=w[i];if(x<=0)return i}return 0}
+let mq;
+function mcq(){const A=all(),q=A[Math.random()*A.length|0];
+  const wrong=A.filter(v=>v[1]!==q[1]).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=wrong.concat([q]).sort(()=>Math.random()-.5);
+  $('#vbody').innerHTML=`<div class="card"><p class="muted">Punkte: <b id="sc">${S.score}</b></p><h3>Was bedeutet „${esc(q[0])}"?</h3><div id="mo"></div><div class="fb" id="mf"></div><div class="row"><button class="b alt" id="mn">Nächste Frage</button></div></div>`;
+  let done=false;
+  opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o[1];b.onclick=()=>{if(done)return;done=true;const ok=o===q;
+    [...$('#mo').children].forEach(x=>{if(x.textContent===q[1])x.classList.add('ok')});
+    if(ok){S.score+=10;addXP(5)}else{b.classList.add('no');S.score=Math.max(0,S.score-5);miss('Vokabeln: '+q[2])}
+    $('#sc').textContent=S.score;const f=$('#mf');f.className='fb show '+(ok?'ok':'no');f.textContent=ok?'Richtig! +10 Punkte, +5 XP':'Falsch. −5 Punkte. Die richtige Antwort ist grün.'};$('#mo').appendChild(b)});
+  $('#mn').onclick=mcq}
+function exportCSV(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv='\ufeff'+all().map(v=>[q(v[0]),q(v[1]),q(v[2])].join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Atelier_Francais_Anki_Vokabeln.csv';document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- Platzhalter ---------- */
+$('#pa').onclick=async()=>{const f=$('#ph').files[0],o=$('#po');if(!f)return alert('Bitte wähle zuerst ein Bild aus.');
+  o.textContent='Text wird erkannt. Beim ersten Mal wird das Sprachpaket geladen (Internet nötig).';
+  try{if(!window.Tesseract)await new Promise((ok,no)=>{const c=document.createElement('script');c.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';c.onload=ok;c.onerror=no;document.head.appendChild(c)});
+    const res=await Tesseract.recognize(f,'fra');o.innerHTML='';const p=document.createElement('textarea');p.value=res.data.text.trim();o.appendChild(p);
+    const bt=document.createElement('button');bt.className='b alt';bt.textContent='Zeilen in den Vokabel-Import übernehmen';
+    bt.onclick=()=>{show('vok');vTab('imp');$('#it').value=p.value.split('\n').filter(x=>x.trim()).map(x=>x.trim()+' ; (Bedeutung ergänzen)').join('\n')};o.appendChild(bt)}
+  catch(e){o.textContent='Die Texterkennung konnte nicht geladen werden. Prüfe deine Internetverbindung.'}};
+$('#dg').onclick=()=>{const e=Object.entries(S.err).sort((a,b)=>b[1]-a[1]).slice(0,6),o=$('#dgo');
+  o.innerHTML=e.length?'<table><tr><th>Bereich</th><th>Fehler</th></tr>'+e.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')+'</table><p>Übe zuerst den obersten Bereich.</p><button class="b alt" id="dr">Fehlerzähler zurücksetzen</button>':'<p class="muted">Noch keine Fehler gespeichert. Übe ein paar Module und starte die Diagnose danach erneut.</p>';
+  if(e.length)$('#dr').onclick=()=>{S.err={};save();$('#dg').click()}};
+$('#ex2').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Atelier_Francais_Fortschritt.json';document.body.appendChild(a);a.click();a.remove()};
+$('#im2').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{const d=JSON.parse(t);if(!d||typeof d!=='object')throw 0;Object.assign(S,d);save();location.reload()}catch(x){alert('Die Datei ist kein gültiger Fortschritt.')}})};
+
+/* ---------- Start ---------- */
+function theme(){document.documentElement.dataset.theme=S.theme||'';$('#th').textContent=S.theme?'Hellmodus':'Dunkelmodus'}
+$('#th').onclick=()=>{S.theme=S.theme?'':'dark';save();theme()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+head();theme();roman();conjBuild();gramBuild();show('roman');
+</script>
+</body>
+</html>
