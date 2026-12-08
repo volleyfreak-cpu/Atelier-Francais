@@ -67,11 +67,11 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
 @media(max-width:760px){
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 header{flex-wrap:nowrap;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom-width:1px}
-header h1{font-size:1.05rem;line-height:1.2}header p{display:none}
-.stats{gap:5px;flex-wrap:wrap;justify-content:flex-end}.stats .b,.pill{padding:4px 8px;font-size:.8rem}
+header h1{font-size:1.1rem;white-space:nowrap}.long{display:none}#streak{font-size:0!important}#streak::before{content:"🔥 " attr(data-n);font-size:.8rem}header p{display:none}
+.stats{gap:5px;flex-wrap:nowrap;white-space:nowrap}.stats .b,.pill{padding:4px 8px;font-size:.8rem}
 .layout{display:flex;flex-direction:column;flex:1;min-height:0}
 nav{order:2;gap:0;padding:2px 4px env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--line);background:var(--card);scrollbar-width:none;flex-shrink:0}
-nav button{flex:1 0 68px;display:flex;flex-direction:column;align-items:center;font-size:.7rem;padding:6px 4px;border-radius:6px;border:0}
+nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.6rem;padding:6px 0;border-radius:6px;border:0}
 nav .ic{margin:0;font-size:1.3rem}
 main{flex:1;min-height:0;overflow:auto;padding:14px 12px}main:has(#roman.on){padding:0}
 h2{font-size:1.35rem}.card{padding:14px;margin-bottom:12px;border-radius:12px}
@@ -82,11 +82,12 @@ button.b,.opt,select,input[type=text]{min-height:44px;font-size:16px}.stats .b{m
 #roman.on{height:100%;display:flex;flex-direction:column}#roman>.row,#roman>p{display:none}
 #pgframe{flex:1;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important}
 }
+@media(max-width:360px){#xp{display:none}nav button{font-size:.55rem}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Atelier Français</h1><p>Französisch Master-Studio</p></div>
+  <div><h1>Atelier<span class="long"> Français</span></h1><p>Französisch Master-Studio</p></div>
   <div class="stats"><button class="b alt" id="cloud">☁️ Verbinden</button><button class="b alt" id="th">Dunkelmodus</button><span class="pill" id="streak"></span><span class="pill" id="xp"></span></div>
 </header>
 <div class="layout">
@@ -365,5 +366,6 @@ $('#th').onclick=()=>{S.theme=S.theme?'':'dark';save();theme()};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 S.pg={days:(S.pg&&S.pg.days)||{}};head();theme();conjBuild();gramBuild();show('roman');$('#gcid').value=S.cid||GID;loadG();cloud();if(tokNow())driveSync();
 </script>
+<script>{const s=document.getElementById('streak'),set=()=>s.dataset.n=(s.textContent.match(/\d+/)||[0])[0];set();new MutationObserver(set).observe(s,{childList:true,characterData:true,subtree:true})}</script>
 </body>
 </html>
